@@ -157,6 +157,8 @@ void CHwPanel::OnPaint()
         if (r.bottom < S(40) || r.top > rc.bottom)
             continue;
         const bool sel = i == m_sel;
+        const int nSel = i < (int)m_counts.size() ? m_counts[i].first : 0;
+        const int nTotal = i < (int)m_counts.size() ? m_counts[i].second : 0;
         if (sel)
         {
             RoundRect(dc, r, S(8), kSurfaceHi);
@@ -173,7 +175,12 @@ void CHwPanel::OnPaint()
 
         CString label = Lang::Tr(i == 0 ? CString(L"All") : CString(HwCategoryName(i - 1)));
         label.MakeUpper();
-        Text(dc, label, CRect(r.left + S(44), r.top, r.right - S(8), r.bottom), Font::Small, col);
+        CString cnt;
+        cnt.Format(L"(%d/%d)", nSel, nTotal);
+        const int cntW = Measure(dc, cnt, Font::Small).cx;
+        Text(dc, label, CRect(r.left + S(44), r.top, r.right - S(12) - cntW - S(6), r.bottom), Font::Small, col);
+        Text(dc, cnt, CRect(r.right - S(12) - cntW, r.top, r.right - S(12), r.bottom), Font::Small,
+             kTextFaint);
     }
     dc.RestoreDC(-1);
 

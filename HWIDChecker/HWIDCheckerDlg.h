@@ -50,6 +50,8 @@ protected:
     afx_msg void OnLButtonDown(UINT flags, CPoint pt);
     afx_msg void OnMouseMove(UINT flags, CPoint pt);
     afx_msg void OnMouseLeave();
+    afx_msg void OnLButtonUp(UINT flags, CPoint pt);
+    afx_msg void OnCaptureChanged(CWnd* wnd);
     afx_msg BOOL OnSetCursor(CWnd* wnd, UINT hitTest, UINT message);
     afx_msg BOOL OnMouseWheel(UINT flags, short delta, CPoint pt);
     afx_msg void OnRefresh();
@@ -86,6 +88,13 @@ private:
     std::vector<CardView> BuildViews() const;
     COLORREF VerdictColor() const;
     void UpdateSelectionLink();
+    void SyncChecked();           // copies the ticks of the visible cards into m_all
+    int CheckedTotal() const;     // ticked cards over every section
+    // Log scrolling
+    int LogViewHeight() const;
+    int LogContentHeight() const;
+    void ClampLogScroll();
+    bool LogThumbRect(CRect& out) const;
     void ShowSection(int item);   // fills m_cards with the cards of one menu item (0 = All)
     afx_msg LRESULT OnSectionChanged(WPARAM item, LPARAM) { ShowSection(static_cast<int>(item)); return 0; }
     CRect TabRect(int i) const;
@@ -136,4 +145,7 @@ private:
     CRect m_rcVerdict;   // clickable verdict chip next to the section label
 
     std::vector<std::pair<CString, CString>> m_log;   // time, message
+    int m_logScroll = 0;
+    bool m_logDragging = false;
+    int m_logDragStartY = 0, m_logDragStartScroll = 0;
 };

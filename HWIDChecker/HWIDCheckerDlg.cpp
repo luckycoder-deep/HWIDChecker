@@ -60,6 +60,8 @@ BEGIN_MESSAGE_MAP(CHWIDCheckerDlg, CDialogEx)
     ON_WM_LBUTTONDOWN()
     ON_WM_MOUSEMOVE()
     ON_WM_MOUSELEAVE()
+    ON_WM_LBUTTONUP()
+    ON_WM_CAPTURECHANGED()
     ON_WM_SETCURSOR()
     ON_WM_MOUSEWHEEL()
     ON_BN_CLICKED(IDC_BTN_REFRESH, OnRefresh)
@@ -393,10 +395,39 @@ void CHWIDCheckerDlg::ShowFindings()
 
 // The link names the action it will perform: DESELECT ALL while every card is selected,
 // SELECT ALL otherwise.
+void CHWIDCheckerDlg::SyncChecked()
+{
+    for (size_t k = 0; k < m_shown.size() && static_cast<int>(k) < m_cards.CardCount(); ++k)
+        if (m_shown[k] < m_all.size())
+            m_all[m_shown[k]].checked = m_cards.IsChecked(static_cast<int>(k));
+}
+
+int CHWIDCheckerDlg::CheckedTotal() const
+{
+    return static_cast<int>(std::count_if(m_all.begin(), m_all.end(), [](const CardInfo& c) { return c.checked; }));
+}
+
 void CHWIDCheckerDlg::UpdateSelectionLink()
 {
     if (!m_lnkDeselect.GetSafeHwnd())
         return;
+
+    // Per menu item "selected / total" for the left menu (0 = All).
+    SyncChecked();
+    std::vector<std::pair<int, int>> counts(HwCategoryCount() + 1);
+    for (size_t i = 0; i < m_all.size(); ++i)
+    {
+        const int item = m_allCat[i] + 1;
+        counts[0].second++;
+        if (m_all[i].checked) counts[0].first++;
+        if (item >= 1 && item < static_cast<int>(counts.size()))
+        {
+            counts[item].second++;
+            if (m_all[i].checked) counts[item].first++;
+        }
+    }
+    m_hw.SetCounts(counts);
+    InvalidateRect(m_rcStatus, FALSE);
     m_lnkDeselect.SetWindowText(m_cards.AllChecked() ? L10n(Str::DeselectAll) : L10n(Str::SelectAll));
     m_lnkDeselect.Invalidate(FALSE);
     InvalidateRect(m_rcSection, FALSE);   // the selected/total count in the section label
@@ -539,7 +570,7 @@ void CHWIDCheckerDlg::Layout(int cx, int cy)
     // Tabs live in the top bar, centered between the title block and the status pill.
     const int tabsW = S(330);
     const int tabsMinLeft = m + S(250);                 // keep clear of the title/subtitle
-    const int tabsMaxRight = cx - m - S(160) - S(16);   // keep clear of the status pill
+    const int tabsMaxRight = cx - m - S(240) - S(16);   // keep clear of the status pill
     int tabsLeft = (std::max)((cx - tabsW) / 2, tabsMinLeft);
     tabsLeft = (std::min)(tabsLeft, tabsMaxRight - tabsW);
     m_rcTabs = CRect(tabsLeft, S(28), tabsLeft + tabsW, S(68));
@@ -648,10 +679,16 @@ void CHWIDCheckerDlg::OnPaint()
     Text(dc, L"HWID Checker", CRect(m + S(64), S(22), titleRight, S(50)), Font::Title, kText);
     Text(dc, L10n(Str::Subtitle), CRect(m + S(64), S(50), titleRight, S(70)), Font::Subtitle, kTextDim);
 
-    const CRect pill(rc.right - m - S(160), S(31), rc.right - m, S(65));
+    // Status pill: same look as the old ADMINISTRATOR pill, now showing how the values were read.
+    const CString state = m_driverOk ? L10n(Str::KernelDriver) : L10n(Str::UserModeOnly);
+    const COLORREF stateColor = m_driverOk ? kGreen : kOrange;
+    CString pillText = state;
+    pillText.MakeUpper();
+    const int pillW = (std::min)((std::max)(S(160), static_cast<int>(Measure(dc, pillText, Font::Caps).cx) + S(46)), S(240));
+    const CRect pill(rc.right - m - pillW, S(31), rc.right - m, S(65));
     RoundRect(dc, pill, pill.Height() / 2, kSurface, kBorder);
-    Circle(dc, pill.left + S(20), pill.CenterPoint().y, S(4), kGreen);
-    Text(dc, L10n(Str::Administrator), CRect(pill.left + S(32), pill.top, pill.right - S(10), pill.bottom), Font::Caps, kText);
+    Circle(dc, pill.left + S(20), pill.CenterPoint().y, S(4), stateColor);
+    Text(dc, pillText, CRect(pill.left + S(32), pill.top, pill.right - S(10), pill.bottom), Font::Caps, kText);
 
     dc.FillSolidRect(m, S(90), rc.Width() - 2 * m, (std::max)(1, S(1)), kBorder);
 
@@ -682,7 +719,7 @@ void CHWIDCheckerDlg::OnPaint()
         section += L"  \x2022  ";
         Text(dc, section, m_rcSection, Font::Caps, kTextFaint);
         CString count;
-        count.Format(L"%d/%d", m_cards.CheckedCount(), m_cards.CardCount());
+        count.Format(L"%d/%d", CheckedTotal(), static_cast<int>(m_all.size()));
         CRect cr = m_rcSection;
         cr.left += static_cast<int>(Measure(dc, section, Font::Caps).cx);
         Text(dc, count, cr, Font::Caps, kText);
@@ -696,7 +733,7 @@ void CHWIDCheckerDlg::OnPaint()
     {
         const CString text = m_analysis.Summary();
         CString labelFull = section;
-        labelFull.AppendFormat(L"%d/%d", m_cards.CheckedCount(), m_cards.CardCount());
+        labelFull.AppendFormat(L"%d/%d", CheckedTotal(), static_cast<int>(m_all.size()));
         const int left = m_rcSection.left + static_cast<int>(Measure(dc, labelFull, Font::Caps).cx) + S(24);
         CRect links;
         m_lnkDeselect.GetWindowRect(&links);
@@ -743,24 +780,66 @@ void CHWIDCheckerDlg::OnPaint()
     RoundRect(dc, m_rcLog, S(12), kField, kBorder);
     Text(dc, L10n(Str::Log), CRect(m_rcLog.left + S(18), m_rcLog.top + S(10), m_rcLog.right, m_rcLog.top + S(30)),
          Font::Caps, kTextFaint);
+    ClampLogScroll();
+    dc.SaveDC();
+    dc.IntersectClipRect(m_rcLog.left + S(2), m_rcLog.top + S(32), m_rcLog.right - S(2), m_rcLog.bottom - S(4));
     for (size_t i = 0; i < m_log.size(); ++i)
     {
-        const int y = m_rcLog.top + S(34) + static_cast<int>(i) * S(20);
+        const int y = m_rcLog.top + S(34) + static_cast<int>(i) * S(20) - m_logScroll;
+        if (y + S(18) < m_rcLog.top + S(32) || y > m_rcLog.bottom)
+            continue;
         Text(dc, m_log[i].first, CRect(m_rcLog.left + S(18), y, m_rcLog.left + S(90), y + S(18)), Font::MonoSmall, kTextFaint);
-        Text(dc, m_log[i].second, CRect(m_rcLog.left + S(96), y, m_rcLog.right - S(18), y + S(18)), Font::MonoSmall, kTextDim);
+        Text(dc, m_log[i].second, CRect(m_rcLog.left + S(96), y, m_rcLog.right - S(24), y + S(18)), Font::MonoSmall, kTextDim);
     }
+    dc.RestoreDC(-1);
+    CRect logThumb;
+    if (LogThumbRect(logThumb))
+        RoundRect(dc, logThumb, S(2), m_logDragging ? kTextFaint : kBorder);
 
-    // Status (right side of the button row)
+    // Status (right side of the button row): identifier count only
     CString rest;
-    rest.Format(L10n(Str::ValuesFmt), static_cast<int>(m_all.size()));
-    const CString state = m_driverOk ? L10n(Str::KernelDriver) : L10n(Str::UserModeOnly);
-    const COLORREF stateColor = m_driverOk ? kGreen : kOrange;
-    const int restW = Measure(dc, rest, Font::Small).cx;
-    const int readyW = Measure(dc, state, Font::Small).cx;
-    const int right = m_rcStatus.right;
-    Text(dc, rest, CRect(right - restW, m_rcStatus.top, right, m_rcStatus.bottom), Font::Small, kTextDim);
-    Text(dc, state, CRect(right - restW - readyW, m_rcStatus.top, right - restW, m_rcStatus.bottom), Font::Small, stateColor);
-    Circle(dc, right - restW - readyW - S(10), m_rcStatus.CenterPoint().y, S(4), stateColor);
+    rest.Format(L"%d identifiers", static_cast<int>(m_all.size()));
+    const int restW = Measure(dc, rest, Font::Button).cx;
+    Text(dc, rest, CRect(m_rcStatus.right - restW, m_rcStatus.top, m_rcStatus.right, m_rcStatus.bottom), Font::Button, kTextDim);
+}
+
+// ------------------------------------------------------------------ log scrolling
+
+int CHWIDCheckerDlg::LogViewHeight() const { return m_rcLog.Height() - S(34) - S(6); }
+int CHWIDCheckerDlg::LogContentHeight() const { return static_cast<int>(m_log.size()) * S(20); }
+
+void CHWIDCheckerDlg::ClampLogScroll()
+{
+    m_logScroll = (std::max)(0, (std::min)(m_logScroll, LogContentHeight() - LogViewHeight()));
+}
+
+bool CHWIDCheckerDlg::LogThumbRect(CRect& out) const
+{
+    const int content = LogContentHeight(), view = LogViewHeight();
+    if (view <= 0 || content <= view)
+        return false;
+    const int trackTop = m_rcLog.top + S(34), track = view;
+    const int thumb = (std::max)(S(20), MulDiv(track, view, content));
+    const int top = trackTop + MulDiv(track - thumb, m_logScroll, content - view);
+    out = CRect(m_rcLog.right - S(12), top, m_rcLog.right - S(8), top + thumb);
+    return true;
+}
+
+void CHWIDCheckerDlg::OnLButtonUp(UINT flags, CPoint pt)
+{
+    if (m_logDragging)
+        ReleaseCapture();
+    CDialogEx::OnLButtonUp(flags, pt);
+}
+
+void CHWIDCheckerDlg::OnCaptureChanged(CWnd* wnd)
+{
+    if (m_logDragging)
+    {
+        m_logDragging = false;
+        InvalidateRect(m_rcLog, FALSE);
+    }
+    CDialogEx::OnCaptureChanged(wnd);
 }
 
 // ------------------------------------------------------------------ mouse
@@ -782,6 +861,20 @@ void CHWIDCheckerDlg::OnLButtonDown(UINT flags, CPoint pt)
         ShowFindings();
         return;
     }
+    CRect thumb;
+    if (LogThumbRect(thumb))
+    {
+        thumb.InflateRect(S(6), 0);
+        if (thumb.PtInRect(pt))
+        {
+            m_logDragging = true;
+            m_logDragStartY = pt.y;
+            m_logDragStartScroll = m_logScroll;
+            SetCapture();
+            InvalidateRect(m_rcLog, FALSE);
+            return;
+        }
+    }
     const int tab = HitTab(pt);
     if (tab >= 0 && tab != m_tab)
         SelectTab(tab);
@@ -790,6 +883,21 @@ void CHWIDCheckerDlg::OnLButtonDown(UINT flags, CPoint pt)
 
 void CHWIDCheckerDlg::OnMouseMove(UINT flags, CPoint pt)
 {
+    if (m_logDragging)
+    {
+        CRect thumb;
+        if (LogThumbRect(thumb))
+        {
+            const int range = LogViewHeight() - thumb.Height();
+            if (range > 0)
+            {
+                m_logScroll = m_logDragStartScroll + MulDiv(pt.y - m_logDragStartY, LogContentHeight() - LogViewHeight(), range);
+                ClampLogScroll();
+                InvalidateRect(m_rcLog, FALSE);
+            }
+        }
+        return;
+    }
     if (!m_trackingMouse)
     {
         TRACKMOUSEEVENT tme = { sizeof(tme), TME_LEAVE, m_hWnd, 0 };
@@ -834,6 +942,15 @@ BOOL CHWIDCheckerDlg::OnSetCursor(CWnd* wnd, UINT hitTest, UINT message)
 
 BOOL CHWIDCheckerDlg::OnMouseWheel(UINT flags, short delta, CPoint pt)
 {
+    CPoint local = pt;
+    ScreenToClient(&local);
+    if (m_rcLog.PtInRect(local))
+    {
+        m_logScroll -= S(40) * delta / WHEEL_DELTA;
+        ClampLogScroll();
+        InvalidateRect(m_rcLog, FALSE);
+        return TRUE;
+    }
     if (m_tab == TabAll)
     {
         CRect side;
@@ -866,9 +983,7 @@ static int CategoryOfCard(const CString& title)
 void CHWIDCheckerDlg::ShowSection(int item)
 {
     // Remember which of the visible cards are ticked, so switching section keeps the selection.
-    for (size_t k = 0; k < m_shown.size() && static_cast<int>(k) < m_cards.CardCount(); ++k)
-        if (m_shown[k] < m_all.size())
-            m_all[m_shown[k]].checked = m_cards.IsChecked(static_cast<int>(k));
+    SyncChecked();
 
     m_cards.Clear();
     m_shown.clear();

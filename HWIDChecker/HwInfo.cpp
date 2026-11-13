@@ -602,7 +602,7 @@ std::vector<HwExtraId> HwExtraIdentifiers(const std::vector<HwCategory>& cats)
 
     // Hardware profile GUID (registry) belongs to the system category.
     {
-        const CString g = RegString(HKEY_LOCAL_MACHINE, L"SYSTEM\CurrentControlSet\Control\IDConfigDB\Hardware Profiles\0001", L"HwProfileGuid");
+        const CString g = RegString(HKEY_LOCAL_MACHINE, L"SYSTEM\\CurrentControlSet\\Control\\IDConfigDB\\Hardware Profiles\\0001", L"HwProfileGuid");
         add(4, L"Hardware Profile GUID", L"Windows hardware profile", g, ValueKind::Guid, L"Registry IDConfigDB");
     }
 

@@ -1,6 +1,8 @@
 #pragma once
 
 #include <afxwin.h>
+#include <utility>
+#include <vector>
 #include "HwInfo.h"
 
 // Sent to the parent when another menu item is picked. WPARAM = 0 for "All", else category index + 1.
@@ -12,6 +14,8 @@ class CHwPanel : public CWnd
 public:
     BOOL Create(CWnd* parent, UINT id);
     int Selected() const { return m_sel; }
+    // Selected / total card count per menu item (index 0 = All, then category index + 1).
+    void SetCounts(const std::vector<std::pair<int, int>>& counts) { m_counts = counts; if (GetSafeHwnd()) Invalidate(FALSE); }
 
 protected:
     afx_msg void OnPaint();
@@ -36,6 +40,7 @@ private:
     int ContentHeight() const;
     bool ThumbRect(CRect& out) const;
 
+    std::vector<std::pair<int, int>> m_counts;
     bool m_dragging = false;
     int m_dragStartY = 0;
     int m_dragStartScroll = 0;
