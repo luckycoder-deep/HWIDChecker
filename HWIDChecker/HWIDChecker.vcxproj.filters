@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{81D54515-5408-440E-80DC-4C4C0735B2B3}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{9D213FE8-3EE9-47BA-AAD7-3A42DD960F95}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;hm;inl;inc;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{3F7A2F60-AD30-42D5-B0E5-DC7214E1B48F}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav</Extensions>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="HWIDChecker.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="HWIDCheckerDlg.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="HwidCollector.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="Theme.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="FlatButton.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="CardPanel.cpp"><Filter>Source Files</Filter></ClCompile>
+    <ClCompile Include="TabPanels.cpp"><Filter>Source Files</Filter></ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="HWIDChecker.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="HWIDCheckerDlg.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="HwidCollector.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="Theme.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="FlatButton.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="CardPanel.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="TabPanels.h"><Filter>Header Files</Filter></ClInclude>
+    <ClInclude Include="resource.h"><Filter>Header Files</Filter></ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="HWIDChecker.rc"><Filter>Resource Files</Filter></ResourceCompile>
+    <Image Include="resHWIDChecker.ico"><Filter>Resource Files</Filter></Image>
+  </ItemGroup>
+</Project>

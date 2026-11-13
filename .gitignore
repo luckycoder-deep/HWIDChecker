@@ -1,0 +1,13 @@
+.vs/
+*.user
+*.suo
+*.VC.db
+*.VC.opendb
+*.ipch
+ipch/
+Debug/
+Release/
+x64/
+HWIDChecker/Win32/
+HWIDChecker/x64/
+bin/

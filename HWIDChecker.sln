@@ -1,0 +1,43 @@
+﻿Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HWID Checker", "HWIDChecker\HWIDChecker.vcxproj", "{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}"
+	ProjectSection(ProjectDependencies) = postProject
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74} = {7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}
+	EndProjectSection
+EndProject
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HWID Driver", "HWIDDriver\HWIDDriver.vcxproj", "{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Win32 = Debug|Win32
+		Debug|x64 = Debug|x64
+		Release|Win32 = Release|Win32
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Debug|Win32.ActiveCfg = Debug|Win32
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Debug|Win32.Build.0 = Debug|Win32
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Debug|x64.ActiveCfg = Debug|x64
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Debug|x64.Build.0 = Debug|x64
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Release|Win32.ActiveCfg = Release|Win32
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Release|Win32.Build.0 = Release|Win32
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Release|x64.ActiveCfg = Release|x64
+		{CB95F74D-74E1-4CC4-B5F6-DC0C43F51F9C}.Release|x64.Build.0 = Release|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Debug|Win32.ActiveCfg = Debug|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Debug|x64.ActiveCfg = Debug|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Debug|x64.Build.0 = Debug|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Release|Win32.ActiveCfg = Release|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Release|x64.ActiveCfg = Release|x64
+		{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {2FAB6985-7FDA-46CB-99C2-7FBC282ED91E}
+	EndGlobalSection
+EndProject("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "HWID Driver", "HWIDDriver\HWIDDriver.vcxproj", "{7B3D2C51-9E4A-4F18-A6D0-3C5B8E1F2A74}"
+EndProject
+Global
